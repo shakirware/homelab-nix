@@ -11,7 +11,7 @@ let
   gwIp = config.homelab.ips.gw;
 in {
   virtualisation.oci-containers.containers.cleanuparr = {
-    image = "ghcr.io/cleanuparr/cleanuparr:2.11.1@sha256:923c2fe435e22fc58d261bacd2d6bbd8eb1ba3f95358803a8e4d3287ffd919d3";
+    image = "ghcr.io/cleanuparr/cleanuparr:2.11.3@sha256:cdfeff21366be8a1018b90af9e98467f555ace2b738a5a50961546bdf673c1f5";
     environment = {
       TZ = config.time.timeZone;
       PORT = toString port;
