@@ -21,11 +21,15 @@ in {
       BOOKS_OUTPUT_MODE = "folder";
       FILE_ORGANIZATION = "none";
       HARDLINK_TORRENTS = "false";
+      DESTINATION_AUDIOBOOK = "/audiobooks";
+      FILE_ORGANIZATION_AUDIOBOOK = "organize";
+      HARDLINK_TORRENTS_AUDIOBOOK = "false";
     };
 
     volumes = [
       "/srv/appdata/shelfmark:/config"
       "/srv/media/books/bookdrop:/books"
+      "/srv/media/audiobooks:/audiobooks"
       "/srv/downloads:/data"
     ];
 
