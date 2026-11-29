@@ -100,13 +100,8 @@
     - Shelfmark:
         icon: mdi-book-search
         href: https://@SHELFMARK_HOST@
-        description: Ebook search and request automation
+        description: Ebook and audiobook search and downloads
         siteMonitor: https://@SHELFMARK_HOST@
-    - ReadMeABook:
-        icon: mdi-headphones
-        href: https://@READMEABOOK_HOST@
-        description: Audiobook requests and automation
-        siteMonitor: https://@READMEABOOK_HOST@
 
 - Automation:
     - Sonarr:

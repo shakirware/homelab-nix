@@ -29,6 +29,7 @@ in {
     "d /srv/downloads 2775 ${config.homelab.ids.user} media - -"
     "d /srv/downloads/complete 2775 ${config.homelab.ids.user} media - -"
     "d /srv/downloads/incomplete 2775 ${config.homelab.ids.user} media - -"
+    "d /srv/downloads/books 2775 ${config.homelab.ids.user} media - -"
     "d /srv/downloads/torrents 2775 ${config.homelab.ids.user} media - -"
   ];
 

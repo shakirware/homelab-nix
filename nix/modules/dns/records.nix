@@ -58,11 +58,6 @@ in {
       probePath = "/api/health";
     }
     {
-      host = "readmeabook.${base}";
-      upstream = "${ips.media}:3030";
-      probePath = "/api/health";
-    }
-    {
       host = "grimmory.${base}";
       upstream = "${ips.media}:6060";
       probePath = "/api/v1/healthcheck";

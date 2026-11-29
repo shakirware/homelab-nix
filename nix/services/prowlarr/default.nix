@@ -12,7 +12,7 @@ in {
       TZ = config.time.timeZone;
       # Host headers Prowlarr answers to (loopback and its own hostname are
       # always allowed): Caddy, and vm-media's IP via gluetun's published
-      # port, which Sonarr, Radarr, ReadMeABook, Shelfmark and Homepage use.
+      # port, which Sonarr, Radarr, Shelfmark and Homepage use.
       PROWLARR__SERVER__ALLOWEDHOSTS =
         "prowlarr.${config.homelab.baseDomain},${config.homelab.ips.media}";
       # FlareSolverr's cf_clearance cookie only works from the IP that solved
