@@ -74,6 +74,9 @@ let
     ${pkgs.coreutils}/bin/install -m 0600 \
       ${./config/packages/washing_guard.yaml} \
       "$validation_root/config/packages/washing_guard.yaml"
+    ${pkgs.coreutils}/bin/install -m 0600 \
+      ${./config/packages/dusk_lights.yaml} \
+      "$validation_root/config/packages/dusk_lights.yaml"
 
     ${pkgs.coreutils}/bin/timeout 480 \
       ${pkgs.podman}/bin/podman run --rm --pull=missing --network=none \
@@ -160,6 +163,9 @@ in
       install -m 0664 -o ${config.homelab.ids.user} -g media \
         ${./config/packages/washing_guard.yaml} ${packageDir}/washing_guard.yaml
 
+      install -m 0664 -o ${config.homelab.ids.user} -g media \
+        ${./config/packages/dusk_lights.yaml} ${packageDir}/dusk_lights.yaml
+
     '';
   };
 
@@ -198,6 +204,7 @@ in
       ./config/packages/home_comfort_alerts.yaml
       ./config/packages/bin_collection_alerts.yaml
       ./config/packages/washing_guard.yaml
+      ./config/packages/dusk_lights.yaml
     ];
   };
 
