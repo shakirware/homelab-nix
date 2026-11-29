@@ -1,0 +1,122 @@
+input_boolean:
+  dusk_lights_paused:
+    name: Dusk lights paused
+    icon: mdi:weather-sunset-down
+
+input_datetime:
+  dusk_lights_start:
+    name: Dusk lights ramp start
+    has_date: true
+    has_time: true
+  dusk_lights_end:
+    name: Dusk lights ramp end
+    has_date: true
+    has_time: true
+
+input_text:
+  dusk_lights_state:
+    name: Dusk lights state
+    max: 255
+
+automation:
+  - id: dusk_lights_ramp
+    alias: Dusk lights ramp
+    mode: single
+    triggers:
+      - trigger: time_pattern
+        minutes: "/1"
+    conditions:
+      - condition: state
+        entity_id: input_boolean.dusk_lights_paused
+        state: "off"
+    actions:
+      - variables:
+          elevation: "{{ state_attr('sun.sun', 'elevation') | float(90) }}"
+          rising: "{{ state_attr('sun.sun', 'rising') | bool(true) }}"
+          started_today: >
+            {% set s = state_attr('input_datetime.dusk_lights_start', 'timestamp') | float(0) %}
+            {% set e = state_attr('input_datetime.dusk_lights_end', 'timestamp') | float(0) %}
+            {{ e > s and s | timestamp_custom('%Y-%m-%d') == now().strftime('%Y-%m-%d') }}
+      - if:
+          - "{{ not started_today and not rising and -6 < elevation <= 3 }}"
+        then:
+          - action: input_datetime.set_datetime
+            target:
+              entity_id: input_datetime.dusk_lights_start
+            data:
+              timestamp: "{{ now().timestamp() | int }}"
+          - action: input_datetime.set_datetime
+            target:
+              entity_id: input_datetime.dusk_lights_end
+            data:
+              timestamp: >
+                {{ [as_timestamp(state_attr('sun.sun', 'next_dusk'), now().timestamp()),
+                    now().timestamp() + 60] | max | int }}
+          - action: input_text.set_value
+            target:
+              entity_id: input_text.dusk_lights_state
+            data:
+              value: "{}"
+      - variables:
+          start_ts: "{{ state_attr('input_datetime.dusk_lights_start', 'timestamp') | float(0) }}"
+          end_ts: "{{ state_attr('input_datetime.dusk_lights_end', 'timestamp') | float(0) }}"
+          now_ts: "{{ now().timestamp() }}"
+      - condition: template
+        value_template: "{{ start_ts > 0 and start_ts <= now_ts <= end_ts + 180 }}"
+      - condition: template
+        value_template: "{{ states('zone.home') | int(0) > 0 }}"
+      - variables:
+          progress: "{{ ([[(now_ts - start_ts) / ([end_ts - start_ts, 60] | max), 0] | max, 1] | min) | round(4) }}"
+          target: "{{ [[((progress | float(0)) * 255) | round(0) | int, 3] | max, 255] | min }}"
+          lights:
+            - light.standing_light
+            - light.shakirs_bulb
+            - light.monas_bulb
+            - light.guest_bedroom_bulb
+      - repeat:
+          for_each: "{{ lights }}"
+          sequence:
+            - variables:
+                light: "{{ repeat.item }}"
+                saved: "{{ states('input_text.dusk_lights_state') | from_json(default={}) }}"
+                last: "{{ saved.get(light, none) if saved is mapping else none }}"
+                available: "{{ states(light) not in ['unavailable', 'unknown'] }}"
+                is_on: "{{ is_state(light, 'on') }}"
+                current: "{{ state_attr(light, 'brightness') | int(0) }}"
+                warm: "{{ 'color_temp' in (state_attr(light, 'supported_color_modes') or []) }}"
+                step: >
+                  {% if not available or last == -1 %}none
+                  {% elif last is none %}{{ 'start' if not is_on else ('raise' if current < target else 'adopt') }}
+                  {% elif not is_on or (current - last) | abs > 5 %}override
+                  {% elif target > last %}raise
+                  {% else %}none{% endif %}
+            - choose:
+                - conditions:
+                    - "{{ step == 'start' and warm }}"
+                  sequence:
+                    - action: light.turn_on
+                      continue_on_error: true
+                      target:
+                        entity_id: "{{ light }}"
+                      data:
+                        brightness: "{{ target }}"
+                        color_temp_kelvin: 2700
+                - conditions:
+                    - "{{ step in ['start', 'raise'] }}"
+                  sequence:
+                    - action: light.turn_on
+                      continue_on_error: true
+                      target:
+                        entity_id: "{{ light }}"
+                      data:
+                        brightness: "{{ target }}"
+            - if:
+                - "{{ step != 'none' }}"
+              then:
+                - action: input_text.set_value
+                  target:
+                    entity_id: input_text.dusk_lights_state
+                  data:
+                    value: >
+                      {% set value = -1 if step == 'override' else (current if step == 'adopt' else target) %}
+                      {{ dict((saved if saved is mapping else {}).items() | list + [(light, value)]) | to_json }}
