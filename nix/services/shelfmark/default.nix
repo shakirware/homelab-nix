@@ -9,7 +9,7 @@ in {
   homelab.containers.shelfmark.appdata = "/srv/appdata/shelfmark";
 
   virtualisation.oci-containers.containers.shelfmark = {
-    image = "ghcr.io/calibrain/shelfmark:v1.7.0@sha256:6544e02595271b0267b9acda58fa7f3db6f14942bece51b7aadfe4000cf34f1c";
+    image = "ghcr.io/calibrain/shelfmark:v1.8.0@sha256:651adb415c529b5e0764522a28fcae0f1a4f41c1ae3ef7df1052a97b9762a733";
     environment = {
       PUID = puid;
       PGID = pgid;
