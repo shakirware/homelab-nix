@@ -44,7 +44,7 @@ in {
   };
 
   virtualisation.oci-containers.containers.grimmory-db = {
-    image = "lscr.io/linuxserver/mariadb:11.8.9@sha256:dfd0f601cedf95381781c1b9b27424c608a78ddd97faa484da678873240f65e6";
+    image = "lscr.io/linuxserver/mariadb:11.8.10@sha256:86d717f66b8319b6505aaf7864aac806959f2689a2aba70c85639a073eb6c5e7";
     environment = {
       PUID = puid;
       PGID = pgid;
