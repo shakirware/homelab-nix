@@ -17,3 +17,12 @@ log:
 
 web_ui:
   enabled: true
+
+reverse_proxy:
+  rewrite_secret: |-
+    ${env:TULIPROX_REWRITE_SECRET}
+  stream:
+    buffer:
+      enabled: true
+      size: 1024
+    metrics_enabled: true
