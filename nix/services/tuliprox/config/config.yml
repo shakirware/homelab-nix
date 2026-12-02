@@ -17,3 +17,10 @@ log:
 
 web_ui:
   enabled: true
+
+reverse_proxy:
+  stream:
+    buffer:
+      enabled: true
+      size: 1024
+    metrics_enabled: true
