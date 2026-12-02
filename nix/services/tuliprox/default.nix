@@ -58,6 +58,7 @@ in {
       TULIPROX_TARGET_NAME = "tuliprox/target_name";
       TULIPROX_OUTPUT_TYPE = "tuliprox/output_type";
       TULIPROX_FILTER = "tuliprox/filter";
+      TULIPROX_REWRITE_SECRET = "tuliprox/rewrite_secret";
     };
   };
 
