@@ -245,6 +245,8 @@ let
         access: proxy
         url: http://127.0.0.1:9090
         isDefault: true
+        jsonData:
+          timeInterval: 60s
       - name: Loki
         type: loki
         access: proxy

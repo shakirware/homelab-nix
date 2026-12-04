@@ -37,8 +37,8 @@ let
 in
 pkgs.writeText "prometheus.yml" ''
     global:
-      scrape_interval: 15s
-      evaluation_interval: 15s
+      scrape_interval: 60s
+      evaluation_interval: 60s
 
     alerting:
       alertmanagers:
@@ -87,7 +87,7 @@ pkgs.writeText "prometheus.yml" ''
 
       - job_name: "home-assistant"
         metrics_path: /api/prometheus
-        scrape_interval: 30s
+        scrape_interval: 60s
         authorization:
           credentials_file: /etc/prometheus/secrets/home-assistant-token
         static_configs:
@@ -161,7 +161,7 @@ pkgs.writeText "prometheus.yml" ''
 
       - job_name: "blackbox-http"
         metrics_path: /probe
-        scrape_interval: 30s
+        scrape_interval: 60s
         scrape_timeout: 15s
         static_configs: ${builtins.toJSON probeTargets}
         relabel_configs:
