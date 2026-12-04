@@ -112,6 +112,128 @@ let
     ];
   };
 
+  homeServerPlugDashboard = let
+    power = ''homeassistant_sensor_power_w{friendly_name="Home Server Plug Current consumption"}'';
+    today = ''homeassistant_sensor_energy_kwh{friendly_name=~"Home Server Plug Today.*"}'';
+    month = ''homeassistant_sensor_energy_kwh{friendly_name=~"Home Server Plug This month.*"}'';
+    state = ''homeassistant_switch_state{friendly_name="Home Server Plug"}'';
+    gbpPerKwh = "(0.27514 + 0.07119 * (time() >= bool 1798761600))";
+    yearlyKwh = "avg_over_time(${power}[24h]) * 24 * 365 / 1000";
+    gbp = { unit = "currencyGBP"; decimals = 2; };
+    stat = { id, title, expr, x, y ? 0, fieldConfig }: {
+      inherit id title fieldConfig;
+      type = "stat";
+      gridPos = { inherit x y; w = 6; h = 5; };
+      targets = [{ refId = "A"; inherit expr; instant = true; }];
+      options = {
+        colorMode = "value";
+        graphMode = "none";
+        textMode = "value";
+        reduceOptions = { calcs = [ "lastNotNull" ]; fields = ""; values = false; };
+      };
+    };
+  in builtins.toJSON {
+    uid = "homelab-home-server-plug";
+    title = "Home server plug";
+    tags = [ "power" ];
+    timezone = "browser";
+    schemaVersion = 39;
+    refresh = "30s";
+    time = { from = "now-24h"; to = "now"; };
+    panels = [
+      (stat {
+        id = 1;
+        title = "Power now";
+        expr = "max(${power})";
+        x = 0;
+        fieldConfig.defaults = { unit = "watt"; decimals = 1; };
+      })
+      (stat {
+        id = 2;
+        title = "Today";
+        expr = "max(${today})";
+        x = 6;
+        fieldConfig.defaults = { unit = "kwatth"; decimals = 2; };
+      })
+      (stat {
+        id = 3;
+        title = "This month";
+        expr = "max(${month})";
+        x = 12;
+        fieldConfig.defaults = { unit = "kwatth"; decimals = 1; };
+      })
+      (stat {
+        id = 4;
+        title = "Plug";
+        expr = "max(${state})";
+        x = 18;
+        fieldConfig.defaults = {
+          mappings = [{
+            type = "value";
+            options = {
+              "0" = { text = "Off"; color = "red"; };
+              "1" = { text = "On"; color = "green"; };
+            };
+          }];
+        };
+      })
+      (stat {
+        id = 7;
+        title = "Cost today";
+        expr = "max(${today}) * ${gbpPerKwh}";
+        x = 0; y = 5;
+        fieldConfig.defaults = gbp;
+      })
+      (stat {
+        id = 8;
+        title = "Cost this month";
+        expr = "max(${month}) * ${gbpPerKwh}";
+        x = 6; y = 5;
+        fieldConfig.defaults = gbp;
+      })
+      (stat {
+        id = 9;
+        title = "Estimated per month";
+        expr = "max(${yearlyKwh}) * ${gbpPerKwh} / 12";
+        x = 12; y = 5;
+        fieldConfig.defaults = gbp;
+      })
+      (stat {
+        id = 10;
+        title = "Estimated per year";
+        expr = "max(${yearlyKwh}) * ${gbpPerKwh}";
+        x = 18; y = 5;
+        fieldConfig.defaults = gbp;
+      })
+      {
+        id = 5;
+        title = "Power";
+        type = "timeseries";
+        gridPos = { x = 0; y = 10; w = 24; h = 10; };
+        targets = [{ refId = "A"; expr = "max(${power})"; legendFormat = "Power"; }];
+        fieldConfig.defaults = {
+          unit = "watt";
+          custom = { fillOpacity = 15; lineInterpolation = "stepAfter"; };
+        };
+        options.legend = { displayMode = "list"; placement = "bottom"; calcs = [ "mean" "max" ]; };
+      }
+      {
+        id = 6;
+        title = "Energy per day";
+        type = "timeseries";
+        interval = "1d";
+        timeFrom = "30d";
+        gridPos = { x = 0; y = 20; w = 24; h = 9; };
+        targets = [{ refId = "A"; expr = "max(increase(${today}[1d]))"; legendFormat = "kWh"; }];
+        fieldConfig.defaults = {
+          unit = "kwatth";
+          decimals = 2;
+          custom = { drawStyle = "bars"; fillOpacity = 80; barAlignment = -1; };
+        };
+      }
+    ];
+  };
+
   provisioningDir = pkgs.runCommand "grafana-provisioning" { } ''
     mkdir -p $out/datasources $out/dashboards
 
@@ -131,6 +253,7 @@ let
 
     mkdir -p $out/dashboards-nix
     cp ${pkgs.writeText "backups.json" backupsDashboard} $out/dashboards-nix/backups.json
+    cp ${pkgs.writeText "home-server-plug.json" homeServerPlugDashboard} $out/dashboards-nix/home-server-plug.json
 
     cat > $out/dashboards/dashboards.yml <<'EOF'
     apiVersion: 1

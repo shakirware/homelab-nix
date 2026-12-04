@@ -85,6 +85,16 @@ pkgs.writeText "prometheus.yml" ''
             labels:
               host: "vm-release"
 
+      - job_name: "home-assistant"
+        metrics_path: /api/prometheus
+        scrape_interval: 30s
+        authorization:
+          credentials_file: /etc/prometheus/secrets/home-assistant-token
+        static_configs:
+          - targets: [ "${ips.apps}:8123" ]
+            labels:
+              host: "vm-apps"
+
       - job_name: "node-proxmox"
         static_configs:
           - targets: [ "${ips.proxmox}:${toString nodePort}" ]

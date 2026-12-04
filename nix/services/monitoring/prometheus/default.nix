@@ -11,6 +11,8 @@ let
   publicHost = "prometheus.${baseDomain}";
   publicUrl = "https://${publicHost}";
 
+  haTokenSecret = "home_assistant_prometheus_token";
+
   # Metric contract for backup jobs (node_exporter textfile written after
   # each run by nix/modules/backup/metrics.nix and restic-offsite):
   #   homelab_backup_last_success_timestamp_seconds{backup="<name>"}
@@ -41,12 +43,21 @@ let
     nativeBuildInputs = [ pkgs.prometheus.cli ];
   } ''
     promtool check rules ${rulesDir}/*.yml
-    sed 's#/etc/prometheus/rules/#${rulesDir}/#' ${prometheusYaml} > prometheus.yml
+    echo dummy > ha-token
+    sed -e 's#/etc/prometheus/rules/#${rulesDir}/#' \
+      -e "s#/etc/prometheus/secrets/home-assistant-token#$PWD/ha-token#" \
+      ${prometheusYaml} > prometheus.yml
     promtool check config prometheus.yml
     touch $out
   '';
 in {
   system.checks = [ configCheck ];
+
+  sops.secrets.${haTokenSecret} = {
+    owner = "nobody";
+    mode = "0400";
+    restartUnits = [ "podman-prometheus.service" ];
+  };
 
   systemd.tmpfiles.rules = lib.mkAfter [ "d ${dataDir} 0750 65534 65534 - -" ];
 
@@ -64,6 +75,7 @@ in {
       "${dataDir}:/prometheus"
       "${prometheusYaml}:/etc/prometheus/prometheus.yml:ro"
       "${rulesDir}:/etc/prometheus/rules:ro"
+      "${config.sops.secrets.${haTokenSecret}.path}:/etc/prometheus/secrets/home-assistant-token:ro"
     ];
 
     ports = [ ];

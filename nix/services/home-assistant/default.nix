@@ -48,6 +48,12 @@ let
       trusted_proxies:
         - ${gwIp}
 
+    prometheus:
+      filter:
+        include_entity_globs:
+          - "*.home_server_plug*"
+          - "*.desktop_plug*"
+
   '';
 
   validateConfig = pkgs.writeShellScript "home-assistant-validate-config" ''
@@ -210,7 +216,11 @@ in
 
   networking.firewall.allowedTCPPorts = [ port ];
 
-  homelab.firewall.restrict.${toString port} = [ gwIp home.cidr ];
+  homelab.firewall.restrict.${toString port} = [
+    gwIp
+    home.cidr
+    config.homelab.ips.monitoring
+  ];
 
   homelab.backup = {
     paths = [ cfgDir mediaDir backupDir ];
