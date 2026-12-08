@@ -13,5 +13,6 @@
     ../../services/standardnotes
     ../../services/invoiceplane
     ../../services/vaultwarden
+    ../../services/ovumcy
   ];
 }

@@ -50,6 +50,7 @@ let
   immichHost = "immich.${baseDomain}";
   actualHost = "actual.${baseDomain}";
   vaultHost = "vault.${baseDomain}";
+  ovumcyHost = "ovumcy.${baseDomain}";
   invoiceHost = "invoice.${baseDomain}";
   standardnotesHost = "notes.${baseDomain}";
   grafanaHost = "grafana.${baseDomain}";
@@ -106,6 +107,7 @@ let
 
     ACTUAL_HOST = actualHost;
     VAULT_HOST = vaultHost;
+    OVUMCY_HOST = ovumcyHost;
     INVOICE_HOST = invoiceHost;
     STANDARDNOTES_HOST = standardnotesHost;
     GRAFANA_HOST = grafanaHost;

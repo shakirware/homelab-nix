@@ -461,6 +461,11 @@
         href: https://@VAULT_HOST@
         description: Passwords
         siteMonitor: https://@VAULT_HOST@
+    - Ovumcy:
+        icon: mdi-calendar-heart
+        href: https://@OVUMCY_HOST@
+        description: Cycle tracking
+        siteMonitor: https://@OVUMCY_HOST@
     - Standard Notes:
         icon: mdi-note-text
         href: https://@STANDARDNOTES_HOST@

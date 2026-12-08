@@ -39,6 +39,11 @@ in {
       probePath = "/alive";
     }
     {
+      host = "ovumcy.${base}";
+      upstream = "${ips.sensitive}:8090";
+      probePath = "/healthz";
+    }
+    {
       host = "invoice.${base}";
       upstream = "${ips.sensitive}:8088";
     }
