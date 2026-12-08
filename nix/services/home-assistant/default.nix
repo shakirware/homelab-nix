@@ -21,6 +21,10 @@ let
   homeAssistantImage = "ghcr.io/home-assistant/home-assistant:2026.11.2@sha256:493a07e8f6530fc640223f4a0a5248f20a61ca2f718bb1d31efbf08a2c5ea28f";
 
   homeAssistantHost = "homeassistant.${config.homelab.baseDomain}";
+
+  cycleReminders = pkgs.replaceVars ./config/packages/cycle_reminders.yaml {
+    ovumcyUrl = "https://ovumcy.${config.homelab.baseDomain}";
+  };
   gwIp = config.homelab.ips.gw;
 
   configuration = pkgs.writeText "configuration.yaml" ''
@@ -83,6 +87,9 @@ let
     ${pkgs.coreutils}/bin/install -m 0600 \
       ${./config/packages/dusk_lights.yaml} \
       "$validation_root/config/packages/dusk_lights.yaml"
+    ${pkgs.coreutils}/bin/install -m 0600 \
+      ${cycleReminders} \
+      "$validation_root/config/packages/cycle_reminders.yaml"
 
     ${pkgs.coreutils}/bin/timeout 480 \
       ${pkgs.podman}/bin/podman run --rm --pull=missing --network=none \
@@ -172,6 +179,9 @@ in
       install -m 0664 -o ${config.homelab.ids.user} -g media \
         ${./config/packages/dusk_lights.yaml} ${packageDir}/dusk_lights.yaml
 
+      install -m 0664 -o ${config.homelab.ids.user} -g media \
+        ${cycleReminders} ${packageDir}/cycle_reminders.yaml
+
     '';
   };
 
@@ -211,6 +221,7 @@ in
       ./config/packages/bin_collection_alerts.yaml
       ./config/packages/washing_guard.yaml
       ./config/packages/dusk_lights.yaml
+      cycleReminders
     ];
   };
 

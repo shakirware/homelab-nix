@@ -1,0 +1,220 @@
+input_text:
+  cycle_expected_start:
+    name: Cycle expected start
+    icon: mdi:calendar-heart
+    max: 10
+
+input_datetime:
+  cycle_feed_last_ok:
+    name: Cycle feed last read
+    icon: mdi:calendar-sync
+    has_date: true
+    has_time: false
+
+input_boolean:
+  cycle_feed_warned:
+    name: Cycle feed warning sent
+    icon: mdi:calendar-alert
+
+
+script:
+  cycle_reminder_check:
+    alias: "Cycle: Reminder check"
+    mode: queued
+    fields:
+      today:
+        description: Date to treat as today (YYYY-MM-DD). Defaults to the real date.
+        example: "2026-12-20"
+        selector:
+          date:
+      dry_run:
+        description: Show the message as a persistent notification instead of sending it to Telegram.
+        default: false
+        selector:
+          boolean:
+
+    sequence:
+      - variables:
+          calendar_entity: calendar.cycle
+          day: >-
+            {{ (today | string)[:10] if today is defined and today else now().date().isoformat() }}
+          test_mode: "{{ dry_run | default(false) | bool }}"
+          stored: >-
+            {%- set s = states('input_text.cycle_expected_start') -%}
+            {{ s if s | regex_match('^20[0-9]{2}-[0-9]{2}-[0-9]{2}$') else '' }}
+          last_ok: >-
+            {%- set s = states('input_datetime.cycle_feed_last_ok') -%}
+            {{ s if s | regex_match('^20[0-9]{2}-[0-9]{2}-[0-9]{2}$') else '' }}
+          agenda: "{{ {} }}"
+
+      - action: homeassistant.update_entity
+        target:
+          entity_id: calendar.cycle
+        continue_on_error: true
+
+      - if:
+          - condition: template
+            value_template: "{{ states(calendar_entity) not in ['unavailable', 'unknown'] }}"
+        then:
+          - action: calendar.get_events
+            target:
+              entity_id: calendar.cycle
+            data:
+              start_date_time: "{{ day }} 00:00:00"
+              end_date_time: "{{ (strptime(day, '%Y-%m-%d') + timedelta(days=45)).strftime('%Y-%m-%d') }} 00:00:00"
+            response_variable: agenda
+            continue_on_error: true
+
+      - variables:
+          feed_ok: "{{ calendar_entity in agenda }}"
+          next_start: >-
+            {%- set ns = namespace(next='') -%}
+            {%- if calendar_entity in agenda -%}
+              {%- for event in agenda[calendar_entity].get('events', []) -%}
+                {%- set start = (event.start | string)[:10] -%}
+                {%- if (event.summary | default('', true)).startswith('Period')
+                      and start >= day
+                      and (ns.next == '' or start < ns.next) -%}
+                  {%- set ns.next = start -%}
+                {%- endif -%}
+              {%- endfor -%}
+            {%- endif -%}
+            {{ ns.next }}
+          days_until: >-
+            {{ (strptime(next_start, '%Y-%m-%d') - strptime(day, '%Y-%m-%d')).days if next_start else -1 }}
+          days_since_expected: >-
+            {{ (strptime(day, '%Y-%m-%d') - strptime(stored, '%Y-%m-%d')).days if stored else -1 }}
+          logged_since_expected: >-
+            {{ stored != '' and next_start != ''
+               and (strptime(next_start, '%Y-%m-%d') - strptime(stored, '%Y-%m-%d')).days >= 10 }}
+          kind: >-
+            {%- if not feed_ok -%}
+              feed_down
+            {%- elif days_until | int == 7 -%}
+              week
+            {%- elif days_until | int == 3 -%}
+              three_days
+            {%- elif days_until | int == 1 -%}
+              tomorrow
+            {%- elif days_until | int == 0 -%}
+              today
+            {%- elif 1 <= days_since_expected | int <= 7 and not logged_since_expected -%}
+              late
+            {%- else -%}
+              none
+            {%- endif -%}
+          clear_expected: >-
+            {{ stored != '' and kind != 'today'
+               and (days_since_expected | int > 7 or logged_since_expected) }}
+          feed_down_days: >-
+            {{ (strptime(day, '%Y-%m-%d') - strptime(last_ok, '%Y-%m-%d')).days if last_ok else 99 }}
+          messages:
+            week: "🌸 Heads-up: about a week to go"
+            three_days: "🌸 About 3 days to go"
+            tomorrow: "🌸 Likely tomorrow"
+            today: |-
+              🌸 Likely today
+
+              Log it in Ovumcy when it starts.
+            late: |-
+              🌸 Not logged yet
+
+              If it has started, log it in Ovumcy.
+            feed_down: |-
+              ⚠️ Cycle reminders paused
+
+              Home Assistant can't read Ovumcy right now.
+          message: "{{ messages.get(kind, '') }}"
+          with_button: "{{ kind in ['today', 'late'] }}"
+          should_send: >-
+            {{ kind in ['week', 'three_days', 'tomorrow', 'today', 'late']
+               or (kind == 'feed_down' and feed_down_days | int >= 2
+                   and (test_mode or is_state('input_boolean.cycle_feed_warned', 'off'))) }}
+
+      - if:
+          - condition: template
+            value_template: "{{ feed_ok and not test_mode }}"
+        then:
+          - action: input_datetime.set_datetime
+            target:
+              entity_id: input_datetime.cycle_feed_last_ok
+            data:
+              date: "{{ day }}"
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.cycle_feed_warned
+
+      - if:
+          - condition: template
+            value_template: "{{ kind == 'today' and not test_mode }}"
+        then:
+          - action: input_text.set_value
+            target:
+              entity_id: input_text.cycle_expected_start
+            data:
+              value: "{{ next_start }}"
+
+      - if:
+          - condition: template
+            value_template: "{{ clear_expected and not test_mode }}"
+        then:
+          - action: input_text.set_value
+            target:
+              entity_id: input_text.cycle_expected_start
+            data:
+              value: ""
+
+      - if:
+          - condition: template
+            value_template: "{{ should_send }}"
+        then:
+          - if:
+              - condition: template
+                value_template: "{{ test_mode }}"
+            then:
+              - action: persistent_notification.create
+                data:
+                  notification_id: cycle_reminder_test
+                  title: "Cycle reminder test ({{ day }})"
+                  message: >-
+                    {{ message }}
+
+                    [{{ kind }}; next {{ next_start or 'none' }}; expected {{ stored or 'none' }}{{ '; button' if with_button else '' }}]
+            else:
+              - if:
+                  - condition: template
+                    value_template: "{{ with_button }}"
+                then:
+                  - action: telegram_bot.send_message
+                    data:
+                      chat_id:
+                        - -4936739997
+                      parse_mode: plain_text
+                      message: "{{ message }}"
+                      inline_keyboard:
+                        - "Open Ovumcy:@ovumcyUrl@"
+                else:
+                  - action: telegram_bot.send_message
+                    data:
+                      chat_id:
+                        - -4936739997
+                      parse_mode: plain_text
+                      message: "{{ message }}"
+              - if:
+                  - condition: template
+                    value_template: "{{ kind == 'feed_down' }}"
+                then:
+                  - action: input_boolean.turn_on
+                    target:
+                      entity_id: input_boolean.cycle_feed_warned
+
+
+automation:
+  - id: cycle_daily_reminder_check
+    alias: "Cycle: Daily reminder check"
+    mode: single
+    triggers:
+      - trigger: time
+        at: "09:00:00"
+    actions:
+      - action: script.cycle_reminder_check
