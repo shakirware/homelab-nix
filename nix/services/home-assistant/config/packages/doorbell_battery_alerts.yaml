@@ -31,6 +31,9 @@ automation:
         entity_id: sensor.front_door_battery_3
         to: ~
 
+      - trigger: time_pattern
+        minutes: 10
+
     variables:
       level: "{{ states('sensor.front_door_battery_3') }}"
 
