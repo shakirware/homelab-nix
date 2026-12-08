@@ -355,7 +355,7 @@
     - Home Assistant:
         icon: mdi-home-assistant
         href: https://@HOME_ASSISTANT_HOST@
-        description: Smart home and Ring AI summaries
+        description: Smart home automations and alerts
         siteMonitor: https://@HOME_ASSISTANT_HOST@
         widget:
           type: homeassistant
