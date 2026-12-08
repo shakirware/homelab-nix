@@ -31,7 +31,7 @@ in {
     environment = {
       TZ = config.time.timeZone;
       DEFAULT_LANGUAGE = "en";
-      REGISTRATION_MODE = "open";
+      REGISTRATION_MODE = "closed";
 
       DB_DRIVER = "sqlite";
       DB_PATH = "/app/data/ovumcy.db";
