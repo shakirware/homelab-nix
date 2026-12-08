@@ -90,6 +90,9 @@ let
     ${pkgs.coreutils}/bin/install -m 0600 \
       ${cycleReminders} \
       "$validation_root/config/packages/cycle_reminders.yaml"
+    ${pkgs.coreutils}/bin/install -m 0600 \
+      ${./config/packages/doorbell_battery_alerts.yaml} \
+      "$validation_root/config/packages/doorbell_battery_alerts.yaml"
 
     ${pkgs.coreutils}/bin/timeout 480 \
       ${pkgs.podman}/bin/podman run --rm --pull=missing --network=none \
@@ -182,6 +185,9 @@ in
       install -m 0664 -o ${config.homelab.ids.user} -g media \
         ${cycleReminders} ${packageDir}/cycle_reminders.yaml
 
+      install -m 0664 -o ${config.homelab.ids.user} -g media \
+        ${./config/packages/doorbell_battery_alerts.yaml} ${packageDir}/doorbell_battery_alerts.yaml
+
     '';
   };
 
@@ -222,6 +228,7 @@ in
       ./config/packages/washing_guard.yaml
       ./config/packages/dusk_lights.yaml
       cycleReminders
+      ./config/packages/doorbell_battery_alerts.yaml
     ];
   };
 

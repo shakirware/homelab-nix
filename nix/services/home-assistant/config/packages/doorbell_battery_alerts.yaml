@@ -1,0 +1,174 @@
+input_boolean:
+  front_door_battery_low_warned:
+    name: Front door battery low warned
+    icon: mdi:battery-30
+
+  front_door_battery_critical_warned:
+    name: Front door battery critical warned
+    icon: mdi:battery-10
+
+  front_door_offline_warned:
+    name: Front door offline warned
+    icon: mdi:doorbell
+
+input_number:
+  front_door_battery_last_seen:
+    name: Front door battery last seen
+    min: 0
+    max: 100
+    step: 1
+    mode: box
+    unit_of_measurement: "%"
+
+automation:
+  - id: doorbell_battery_level_alert
+    alias: "Doorbell: Battery level Telegram alert"
+    mode: queued
+    max: 5
+
+    triggers:
+      - trigger: state
+        entity_id: sensor.front_door_battery_3
+        to: ~
+
+    variables:
+      level: "{{ states('sensor.front_door_battery_3') }}"
+
+    conditions:
+      - condition: template
+        value_template: "{{ level | is_number }}"
+
+    actions:
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.front_door_battery_last_seen
+        data:
+          value: "{{ level | int }}"
+
+      - choose:
+          - conditions:
+              - condition: template
+                value_template: "{{ level | int < 10 }}"
+              - condition: state
+                entity_id: input_boolean.front_door_battery_critical_warned
+                state: "off"
+            sequence:
+              - action: telegram_bot.send_message
+                data:
+                  chat_id:
+                    - -4936739997
+                  message: |-
+                    🪫 Front door battery at {{ level | int }}%
+
+                    Charge it today.
+                  parse_mode: plain_text
+              - action: input_boolean.turn_on
+                target:
+                  entity_id:
+                    - input_boolean.front_door_battery_critical_warned
+                    - input_boolean.front_door_battery_low_warned
+
+          - conditions:
+              - condition: template
+                value_template: "{{ level | int < 20 }}"
+              - condition: state
+                entity_id: input_boolean.front_door_battery_low_warned
+                state: "off"
+            sequence:
+              - action: telegram_bot.send_message
+                data:
+                  chat_id:
+                    - -4936739997
+                  message: |-
+                    🔋 Front door battery at {{ level | int }}%
+
+                    Charge it this week.
+                  parse_mode: plain_text
+              - action: input_boolean.turn_on
+                target:
+                  entity_id: input_boolean.front_door_battery_low_warned
+
+          - conditions:
+              - condition: template
+                value_template: "{{ level | int >= 40 }}"
+            sequence:
+              - action: input_boolean.turn_off
+                target:
+                  entity_id:
+                    - input_boolean.front_door_battery_low_warned
+                    - input_boolean.front_door_battery_critical_warned
+
+  - id: doorbell_offline_alert
+    alias: "Doorbell: Offline Telegram alert"
+    mode: single
+
+    triggers:
+      - trigger: state
+        entity_id: sensor.front_door_battery_3
+        to: unavailable
+        for: "06:00:00"
+
+      - trigger: time_pattern
+        minutes: 5
+
+    conditions:
+      - condition: state
+        entity_id: sensor.front_door_battery_3
+        state: unavailable
+      - condition: template
+        value_template: >-
+          {{ now() - states.sensor.front_door_battery_3.last_changed
+             >= timedelta(hours=6) }}
+      - condition: state
+        entity_id: input_boolean.front_door_offline_warned
+        state: "off"
+
+    actions:
+      - variables:
+          since: >-
+            {{ as_local(states.sensor.front_door_battery_3.last_changed).strftime('%a %H:%M') }}
+          last_level: "{{ states('input_number.front_door_battery_last_seen') | int(0) }}"
+      - action: telegram_bot.send_message
+        data:
+          chat_id:
+            - -4936739997
+          message: |-
+            ⚠️ Front door doorbell offline
+
+            No contact since {{ since }}.{% if last_level > 0 %} Last battery reading was {{ last_level }}%.{% endif %}
+
+            Check it in the Reolink app, or charge it if the battery was low.
+          parse_mode: plain_text
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.front_door_offline_warned
+
+  - id: doorbell_back_online_alert
+    alias: "Doorbell: Back online Telegram alert"
+    mode: single
+
+    triggers:
+      - trigger: state
+        entity_id: sensor.front_door_battery_3
+        to: ~
+
+    conditions:
+      - condition: template
+        value_template: "{{ states('sensor.front_door_battery_3') | is_number }}"
+      - condition: state
+        entity_id: input_boolean.front_door_offline_warned
+        state: "on"
+
+    actions:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.front_door_offline_warned
+      - action: telegram_bot.send_message
+        data:
+          chat_id:
+            - -4936739997
+          message: |-
+            ✅ Front door doorbell back online
+
+            Battery is at {{ states('sensor.front_door_battery_3') | int }}%.
+          parse_mode: plain_text
