@@ -58,7 +58,7 @@ in {
   ];
 
   virtualisation.oci-containers.containers.loki = {
-    image = "grafana/loki:3.7.10@sha256:b43c257ccfc925d4a50b8717cac61a3b51df8c48d01847936057e5c4075a24a7";
+    image = "grafana/loki:3.7.11@sha256:4c86f2ad5003304c8da84d29da2279b04eb999d716f8089c88e4fa4a44b0781e";
     cmd = [ "-config.file=/etc/loki/loki.yaml" ];
 
     volumes = [ "${appDir}/data:/loki" "${lokiYaml}:/etc/loki/loki.yaml:ro" ];
