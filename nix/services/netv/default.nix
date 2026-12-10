@@ -16,7 +16,7 @@ let
   gwIp = config.homelab.ips.gw;
 in {
   virtualisation.oci-containers.containers.netv = {
-    image = "ghcr.io/jvdillon/netv:0.5.3@sha256:8dbf4d1179292a54096b574b41b9bf2a9355fd3d417268d89a7832084788a1c0";
+    image = "ghcr.io/jvdillon/netv:0.6.5@sha256:b49e6db53e91aa54cd3e78eab014d68cc55941024e12afc67e6a52fdd5bdf7b0";
     environment = {
       TZ = config.time.timeZone;
       NETV_PORT = toString port;
