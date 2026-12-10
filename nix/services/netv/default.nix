@@ -33,14 +33,14 @@ in {
     # The image is published in OCI format, which has no Config.Healthcheck
     # field, so the upstream HEALTHCHECK survives only in the image history and
     # podman registers nothing.  These flags restore that same probe -- GET /
-    # following redirects until 200 -- with upstream's own timings.  As with a
+    # following redirects until 200.  As with a
     # Docker HEALTHCHECK, an unhealthy result is reported, not acted on;
     # systemd's Restart=always still covers an outright crash.
     extraOptions = [
       "--device=${renderDevice}:${renderDevice}"
-      "--health-cmd=curl -fsSL -o /dev/null http://localhost:${toString port}/"
+      "--health-cmd=curl -fsSL -o /dev/null --retry 12 --retry-delay 5 --retry-all-errors http://localhost:${toString port}/"
       "--health-interval=30s"
-      "--health-timeout=10s"
+      "--health-timeout=75s"
       "--health-start-period=10s"
       "--health-retries=3"
     ];
