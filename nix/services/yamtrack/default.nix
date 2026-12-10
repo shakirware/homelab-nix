@@ -51,7 +51,7 @@ in {
   };
 
   virtualisation.oci-containers.containers.yamtrack-redis = {
-    image = "redis:8-alpine@sha256:7958cfbb9d152f87dadfbc89f1b0b15938f0b81ff8982feb327476f4911935c3";
+    image = "redis:8-alpine@sha256:2bde1a2433be5f310d1be735ac9024348caee9e03de84e20f17bc324d8c04177";
     volumes = [
       "${redisDir}:/data"
     ];
