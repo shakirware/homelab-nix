@@ -183,7 +183,15 @@ in {
         "${localstackBootstrap}:/etc/localstack/init/ready.d/localstack_bootstrap.sh:ro"
       ];
 
-      extraOptions = [ "--network=${snNet}" "--network-alias=localstack" ];
+      extraOptions = [
+        "--network=${snNet}"
+        "--network-alias=localstack"
+        "--health-cmd=i=0; until .venv/bin/localstack status services --format=json >/dev/null 2>&1; do i=$((i+1)); [ $i -ge 12 ] && exit 1; sleep 5; done"
+        "--health-interval=10s"
+        "--health-timeout=75s"
+        "--health-start-period=15s"
+        "--health-retries=5"
+      ];
     };
 
     db_self_hosted = {
