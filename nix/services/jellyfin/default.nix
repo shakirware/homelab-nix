@@ -12,7 +12,7 @@ in {
   ];
 
   virtualisation.oci-containers.containers.jellyfin = {
-    image = "lscr.io/linuxserver/jellyfin:12.4ubu2604-ls60@sha256:b10044530553b2506f06279bf0b5223f9534f434f87a277da4b8fa8ac386cb58";
+    image = "lscr.io/linuxserver/jellyfin:12.4ubu2604-ls63@sha256:649412fe26b130d0c1bb534d815f411f9cbf220f4fb4bb1d70b18d1c2a48f760";
     environment = {
       PUID = puid;
       PGID = pgid;
