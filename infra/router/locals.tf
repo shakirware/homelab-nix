@@ -1,5 +1,5 @@
 locals {
-  routeros_version = "7.25.1"
+  routeros_version = "7.25.3"
 
   # Mirrors nix/modules/common/addresses.nix.
   ips = {
