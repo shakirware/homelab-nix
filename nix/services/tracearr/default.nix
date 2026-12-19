@@ -140,7 +140,7 @@ in {
     };
 
     tracearr = {
-      image = "ghcr.io/connorgallopo/tracearr:3.3.0@sha256:37ddcc5b27d7be361148f9968d67f032d09d98fab7f6553a723c9889f6c69194";
+      image = "ghcr.io/connorgallopo/tracearr:3.3.3@sha256:9c5e8eda9bf4e7578b5d46fc88a2d33394ec33aec29115d7aed5d18fc38f01cb";
       environmentFiles = [ config.sops.templates.${envName}.path ];
 
       extraOptions = [ "--network=${net}" "--ip=${appIp}" "--name=tracearr" ];
