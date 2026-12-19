@@ -96,7 +96,7 @@ in {
   };
 
   virtualisation.oci-containers.containers.grimmory = {
-    image = "ghcr.io/grimmory-tools/grimmory:v3.5.1@sha256:678d8e8af92f3587d4cfae28ffbe44854105ea56fed6b9590fc56b454f512585";
+    image = "ghcr.io/grimmory-tools/grimmory:v3.6.0@sha256:d410bb532922f0487af68e3d8f120906411d746d4b6b8e0b7e7811783f286f77";
     environment = {
       USER_ID = puid;
       GROUP_ID = pgid;
