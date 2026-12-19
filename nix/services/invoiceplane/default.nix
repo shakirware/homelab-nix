@@ -146,7 +146,7 @@ in {
 
   virtualisation.oci-containers.containers.invoiceplane = {
     # Pin for reproducibility; move to newer tag after testing
-    image = "mhzawadi/invoiceplane:1.7.2.6@sha256:ba241a98d7279aca34e12d157f664167bebb0c8c108b17060132a94e6e72d345";
+    image = "mhzawadi/invoiceplane:v1.7.2.7@sha256:2e35981fb1029fbef4aeb4f772943635ca50ebced43eaaf731c80b4d5e73da3c";
     environment = {
       TZ = config.time.timeZone;
       MYSQL_HOST = "invoiceplane-db";
