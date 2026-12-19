@@ -117,7 +117,15 @@ in {
       "/srv/media/books/bookdrop:/bookdrop"
     ];
 
-    extraOptions = [ "--network=${net}" ];
+    extraOptions = [
+      "--network=${net}"
+      "--health-cmd=wget -q -O /dev/null -T 10 http://localhost:${toString port}/api/v1/healthcheck"
+      "--health-interval=60s"
+      "--health-timeout=15s"
+      "--health-start-period=120s"
+      "--health-retries=3"
+      "--health-on-failure=restart"
+    ];
   };
 
   systemd.services.podman-grimmory = {
