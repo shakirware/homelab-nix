@@ -106,6 +106,7 @@ in {
       SWAGGER_ENABLED = "false";
       DISK_TYPE = "LOCAL";
       JAVA_TOOL_OPTIONS = "-Xms256m -Xmx1536m";
+      SPRING_THREADS_VIRTUAL_ENABLED = "false";
     };
 
     environmentFiles = [ secretFile ];
