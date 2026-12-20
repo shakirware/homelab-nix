@@ -132,11 +132,6 @@ in {
       probePath = "/api/health";
     }
     {
-      host = "mealie.${base}";
-      upstream = "${ips.apps}:9000";
-      probePath = "/api/app/about";
-    }
-    {
       host = "immich.${base}";
       upstream = "${ips.apps}:2283";
       maxBodySize = "50GB";
