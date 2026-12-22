@@ -26,7 +26,7 @@ in {
   ];
 
   virtualisation.oci-containers.containers.ovumcy = {
-    image = "ghcr.io/ovumcy/ovumcy-web:v2.4.1@sha256:85621567a288ee05bcdc803262c1942c28d086117545e45b2fde51bcaa1527b6";
+    image = "ghcr.io/ovumcy/ovumcy-web:v2.5.0@sha256:4f4440fe57f9671eb37bd84bbe5d51648a874406c15b50cd51577ea9af865a31";
 
     environment = {
       TZ = config.time.timeZone;
