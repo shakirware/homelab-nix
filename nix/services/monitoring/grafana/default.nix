@@ -285,7 +285,7 @@ in {
   ];
 
   virtualisation.oci-containers.containers.grafana = {
-    image = "grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101";
+    image = "grafana/grafana:13.4.1@sha256:5733544633c2af3000acf7cb689848aaa9a87f8562d15e3f27b3f0f1341263a7";
     environment = {
       GF_SERVER_HTTP_PORT = toString port;
       GF_SERVER_DOMAIN = "grafana.${base}";
