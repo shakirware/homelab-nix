@@ -114,7 +114,7 @@ in {
     };
 
     kaneo = {
-      image = "ghcr.io/usekaneo/kaneo:2.50.0@sha256:03ad082e33945b9c091266af60c7c88865cb2fab37ff33d91cbbcab626b0094d";
+      image = "ghcr.io/usekaneo/kaneo:2.53.0@sha256:eb007eff4e3f699556adf9763782bda876f912844e3defa8e65a1dda1ce5622e";
       environmentFiles = [ config.sops.templates.${envName}.path ];
 
       extraOptions = [ "--network=${net}" "--ip=${appIp}" "--name=kaneo" ];
