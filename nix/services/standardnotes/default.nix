@@ -32,7 +32,7 @@ let
   webImage = "docker.io/standardnotes/web:latest@sha256:dae356fc6989228112012a48acc8cac3c89d97b2c4fa3d4574e8a2eb4dddae5b";
 
   localstackImage = "docker.io/localstack/localstack:3.8@sha256:b279c01f4cfb8f985a482e4014cabc1e2697b9d7a6c8c8db2e40f4d9f93687c7";
-  mysqlImage = "docker.io/library/mysql:8@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378";
+  mysqlImage = "docker.io/library/mysql:8@sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea";
   redisImage = "docker.io/library/redis:6.2-alpine@sha256:3f9c6e23ed6bea3b41d0ef709fc164c1a0b7c00d5a21a60e0e9c33ada5496881";
 
   mysqlVol = "standardnotes-mysql";

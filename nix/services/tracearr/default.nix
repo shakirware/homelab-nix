@@ -103,7 +103,7 @@ in {
 
   virtualisation.oci-containers.containers = {
     tracearr-db = {
-      image = "timescale/timescaledb:latest-pg16@sha256:6f3411aa5a369291e3962b5cfc0d17eafb2da95d4f14ee15bdea09c570845f58";
+      image = "timescale/timescaledb:latest-pg16@sha256:753531ae62fe50d3c9c0820b495521fac46652da6b6f21de634ab081114a8f7b";
       cmd = [
         "postgres"
         "-c"
@@ -131,7 +131,7 @@ in {
     };
 
     tracearr-redis = {
-      image = "redis:8-alpine@sha256:2bde1a2433be5f310d1be735ac9024348caee9e03de84e20f17bc324d8c04177";
+      image = "redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2";
       cmd = [ "redis-server" "--appendonly" "yes" ];
 
       volumes = [ "${redisVol}:/data" ];
