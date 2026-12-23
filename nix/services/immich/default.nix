@@ -128,7 +128,7 @@ in {
 
     immich-machine-learning = {
       image =
-        "ghcr.io/immich-app/immich-machine-learning:v3.4.2@sha256:739405742a79bd7447227c553bb62ed5491aa36acf00bc667af7f9c93b6fae91";
+        "ghcr.io/immich-app/immich-machine-learning:v3.4.3@sha256:a8a8c972335745250e80b45d4bbaa5f011c3d66f17729f4ecb0ce9147d07525d";
       environment = {
         TZ = config.time.timeZone;
         MACHINE_LEARNING_MODEL_TTL = "300";
@@ -147,7 +147,7 @@ in {
 
     immich-server = {
       image =
-        "ghcr.io/immich-app/immich-server:v3.4.2@sha256:fc880c1bf665b4aab1e74c15e56ab871225989cd546536e6b77e771869af06bd";
+        "ghcr.io/immich-app/immich-server:v3.4.3@sha256:28d427a66d98fd2812211fb596639eab213d3450472b458601cf8de8d2e81440";
       environmentFiles = [ config.sops.templates.${envName}.path ];
 
       volumes = [
