@@ -7,7 +7,7 @@ let
   appdataDir = "/srv/appdata/bazarr";
 in {
   virtualisation.oci-containers.containers.bazarr = {
-    image = "lscr.io/linuxserver/bazarr:version-v1.6.2@sha256:946dc8c5bb5331418eac60050cf40a63cb8f66ac039841dda493870e3559799c";
+    image = "lscr.io/linuxserver/bazarr:version-v1.6.3@sha256:80949d78aac6b9b1fb7a242b480e74b0370a80be966fc14bdd2133ecd93098fa";
     environment = {
       PUID = puid;
       PGID = pgid;
