@@ -5,7 +5,7 @@ let
   pgid = toString config.homelab.ids.mediaGid;
 in {
   virtualisation.oci-containers.containers.radarr = {
-    image = "lscr.io/linuxserver/radarr:version-6.4.4.10685@sha256:fc0ae3c50f8128b97e84381903ec8d6845c3a569641cb7117c124376cccb57c1";
+    image = "lscr.io/linuxserver/radarr:version-7.1.2.11103@sha256:70ac2568d013c5dbdd19c4d44096aa21bf6bd4f72df1c0acbb5a032074b3ca3d";
     environment = {
       PUID = puid;
       PGID = pgid;
