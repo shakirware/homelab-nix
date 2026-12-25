@@ -8,6 +8,6 @@
 
   homelab.containers.flaresolverr = {
     vpn = true;
-    memory = "2g";
+    memory = "3g";
   };
 }
