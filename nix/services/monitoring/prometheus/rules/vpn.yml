@@ -1,0 +1,40 @@
+groups:
+  - name: vpn
+    rules:
+      - alert: MullvadVpnDown
+        expr: max_over_time(node_systemd_unit_state{name="gluetun-vpn-check.service",state="failed"}[3m]) == 1
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Mullvad VPN down"
+          description: "qBittorrent, Prowlarr, Tuliprox, FlareSolverr and Shelfmark have no working VPN. Check that the Mullvad subscription has not run out, then journalctl -u gluetun-vpn-check on vm-media."
+
+      - alert: MullvadExpiringSoon
+        expr: (homelab_vpn_account_expiry_timestamp_seconds{provider="mullvad"} - time()) < 7 * 86400
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Mullvad subscription expiring soon"
+          description: "Mullvad {{ if gt $value 0.0 }}runs out in {{ $value | humanizeDuration }}{{ else }}has run out{{ end }}; top up at https://mullvad.net/account."
+
+      - alert: MullvadExpiryCritical
+        expr: (homelab_vpn_account_expiry_timestamp_seconds{provider="mullvad"} - time()) < 2 * 86400
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Mullvad subscription about to run out"
+          description: "Mullvad {{ if gt $value 0.0 }}runs out in {{ $value | humanizeDuration }}{{ else }}has run out{{ end }}; top up at https://mullvad.net/account."
+
+      - alert: MullvadExpiryUnknown
+        expr: |
+          (time() - homelab_vpn_account_last_success_timestamp_seconds{provider="mullvad"}) > 2 * 86400
+            or absent(homelab_vpn_account_last_success_timestamp_seconds{provider="mullvad"})
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "Mullvad expiry check not working"
+          description: "The Mullvad expiry date has not been refreshed for over 2 days or is missing; see journalctl -u mullvad-account-expiry on vm-media."

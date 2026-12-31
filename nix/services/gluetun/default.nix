@@ -34,6 +34,8 @@ let
     echo "gluetun: healthy; VPN IP $vpn_ip differs from host IP $host_ip"
   '';
 in {
+  imports = [ ./account-expiry.nix ];
+
   sops.secrets."gluetun/wireguard_config" = { };
   sops.secrets."gluetun/control_api_key" = { };
 
