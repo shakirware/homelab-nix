@@ -122,7 +122,7 @@ in {
 
     immich-redis = {
       image =
-        "docker.io/valkey/valkey:9@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91";
+        "docker.io/valkey/valkey:9@sha256:4f4df4329a2987d49cc51196136f523cbba2f8bd331cca23a7d85ca058e2d28d";
       extraOptions = [ "--network=${net}" "--ip=${redisIp}" "--name=immich-redis" ];
     };
 
