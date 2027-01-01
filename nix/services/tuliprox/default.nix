@@ -63,7 +63,7 @@ in {
   };
 
   virtualisation.oci-containers.containers.tuliprox = {
-    image = "ghcr.io/euzu/tuliprox:latest@sha256:3940211e60f2800b57be286d06fb7ffca8726e9e7a0d4be835cea040f84b0f2b";
+    image = "ghcr.io/euzu/tuliprox:latest@sha256:9fb936ec44b71c21502d7dc678e0c874f33c94f18168dd5211ce045549fbdbb3";
     cmd = [
       "/app/tuliprox"
       "-p"
