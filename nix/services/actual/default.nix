@@ -15,7 +15,7 @@ in {
     lib.mkAfter [ "d ${appdataDir} 2775 ${config.homelab.ids.user} media - -" ];
 
   virtualisation.oci-containers.containers.actual = {
-    image = "ghcr.io/actualbudget/actual:26.11.0@sha256:06cf186569cf58d93e12659ff1a517b65b5b0ebee7050a3991d4bd8a1d398da6";
+    image = "ghcr.io/actualbudget/actual:27.1.0@sha256:aba87f6e8ab3461654e1b634806fc46ff45358d39b27e00af8ba9a06c086ae89";
     environment = { TZ = config.time.timeZone; };
 
     extraOptions = [ "--user=${uid}:${gid}" ];
